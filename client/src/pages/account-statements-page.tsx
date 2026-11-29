@@ -1263,12 +1263,12 @@ export default function AccountStatementsPage() {
               </div>
             </div>
 
-            {/* Seller per Microsip zone */}
+            {/* Nexxo recipient mapped to the Microsip seller catalog */}
             <div className="rounded-md border px-4 py-3 space-y-2">
               <div>
-                <p className="text-sm font-medium">Vendedor por zona de Microsip</p>
+                <p className="text-sm font-medium">Vendedores de Microsip y usuario que recibe la copia</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Se usa para los clientes de la zona que no tengan un vendedor específico. Puedes asignarlo desde Clientes o desde los destinatarios de cada estado de cuenta.
+                  Relaciona cada vendedor de Microsip con un usuario de Nexxo. Se usa el VENDEDOR_ID del cliente, no su ZONA_CLIENTE_ID. Si el cliente tiene un destinatario específico asignado en Nexxo, este tiene prioridad.
                 </p>
               </div>
               <div className="max-h-56 overflow-y-auto space-y-2" data-testid="list-seller-zones">
@@ -1290,7 +1290,7 @@ export default function AccountStatementsPage() {
                 ))}
                 {sellerZones.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    Las zonas aparecen después de la próxima sincronización de clientes con Microsip.
+                    Los vendedores aparecen después de la próxima sincronización de clientes con Microsip.
                   </p>
                 )}
               </div>

@@ -28,7 +28,7 @@ export function CustomerStatementSeller({ customerId }: { customerId: string }) 
     <div className="space-y-2 rounded-md border p-3" data-testid="customer-statement-seller">
       <p className="text-sm font-medium">Vendedor para estados de cuenta</p>
       <p className="text-xs text-muted-foreground">
-        Recibe la copia de este cliente en lugar del vendedor de la zona. Los cambios se guardan al seleccionar.
+        Recibe la copia de este cliente en lugar del usuario vinculado a su vendedor de Microsip. Los cambios se guardan al seleccionar.
       </p>
       {isError || candidatesError ? <p role="alert" className="text-sm text-destructive">No se pudieron cargar los vendedores.</p>
         : isLoading || loadingCandidates || !customer ? <p role="status" className="text-sm">Cargando…</p>
@@ -40,12 +40,12 @@ export function CustomerStatementSeller({ customerId }: { customerId: string }) 
             value={customer.statementSellerUserId}
             candidates={candidates}
             pending={mutation.isPending}
-            unassignedLabel="Usar vendedor de zona"
+            unassignedLabel="Usar vendedor de Microsip"
             onChange={userId => mutation.mutate(userId)}
           />
           {customer.statementSellerUserId && candidates.find(user => user.id === customer.statementSellerUserId)?.receiveEmailNotifications === false &&
             <p className="text-xs text-destructive">Este usuario tiene desactivadas las notificaciones por correo; no recibirá la copia.</p>}
-          <p className="text-xs text-muted-foreground">Sin asignación específica se usa la zona de Microsip. No modifica Microsip ni el acceso al cliente.</p>
+          <p className="text-xs text-muted-foreground">Sin asignación específica se usa el usuario vinculado al VENDEDOR_ID del cliente en Microsip. La zona es independiente. No modifica Microsip ni el acceso al cliente.</p>
         </>}
     </div>
   );

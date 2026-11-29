@@ -23,7 +23,7 @@ describe("customer seller assignment", () => {
   it("allows selecting a specific seller", () => {
     render(<CustomerStatementSeller customerId="customer" />);
     fireEvent.click(screen.getByRole("button", { name: "Vendedor de Cliente" }));
-    expect(screen.getByRole("radio", { name: "Usar vendedor de zona" })).toHaveProperty("checked", true);
+    expect(screen.getByRole("radio", { name: "Usar vendedor de Microsip" })).toHaveProperty("checked", true);
     fireEvent.click(screen.getByRole("radio", { name: /Ana/ }));
     expect(mocks.mutate).toHaveBeenCalledWith("seller");
   });
@@ -32,7 +32,7 @@ describe("customer seller assignment", () => {
     render(<CustomerStatementSeller customerId="customer" />);
     expect(screen.getByText(/tiene desactivadas/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Vendedor de Cliente" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Usar vendedor de zona" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Usar vendedor de Microsip" }));
     expect(mocks.mutate).toHaveBeenCalledWith(null);
   });
   it("shows loading failures instead of suggesting there are no sellers", () => {

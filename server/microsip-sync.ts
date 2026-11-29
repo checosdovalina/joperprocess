@@ -153,7 +153,7 @@ interface MicrosipCustomer {
   TELEFONO1?: string;
   EMAIL?: string;
   CONTACTO?: string; // From DIRS_CLIENTES
-  VENDEDOR_ID?: number | null; // Sales zone
+  VENDEDOR_ID?: number | null; // CLIENTES.VENDEDOR_ID -> VENDEDORES; distinct from ZONA_CLIENTE_ID
 }
 
 interface MicrosipProduct {
@@ -418,7 +418,7 @@ class MicrosipSyncService {
       
       console.log(`[Microsip] Found ${uniqueCustomers.size} unique customers to sync`);
 
-      // Sales zones ("vendedores"): refresh names only; the assigned Nexxo user
+      // Microsip seller catalog (not CLIENTES.ZONA_CLIENTE_ID): refresh names only; the assigned Nexxo user
       // is configured in Nexxo and must never be overwritten by the sync.
       try {
         const zones = await this.query<{ VENDEDOR_ID: number; NOMBRE: string }>(fbDb,
@@ -426,7 +426,7 @@ class MicrosipSyncService {
         if (zones.length > 0) {
           await db.insert(microsipSellerZones)
             .values(zones.map((z) => ({
-              tenantId: this.tenantId, vendedorId: z.VENDEDOR_ID, name: z.NOMBRE?.trim() || `Zona ${z.VENDEDOR_ID}`,
+              tenantId: this.tenantId, vendedorId: z.VENDEDOR_ID, name: z.NOMBRE?.trim() || `Vendedor ${z.VENDEDOR_ID}`,
             })))
             .onConflictDoUpdate({
               target: [microsipSellerZones.tenantId, microsipSellerZones.vendedorId],
@@ -434,7 +434,7 @@ class MicrosipSyncService {
             });
         }
       } catch (zoneErr) {
-        console.error('[Microsip] Could not sync sales zones:', (zoneErr as Error).message);
+        console.error('[Microsip] Could not sync seller catalog:', (zoneErr as Error).message);
       }
       
       // Log credit days sample for debugging

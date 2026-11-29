@@ -317,7 +317,7 @@ export const customers = pgTable("customers", {
   // Microsip integration fields
   microsipId: integer("microsip_id"), // CLIENTE_ID from Microsip CLIENTES table
   microsipCode: text("microsip_code"), // CLAVE from Microsip CLIENTES table
-  microsipVendedorId: integer("microsip_vendedor_id"), // CLIENTES.VENDEDOR_ID (a sales zone in Microsip)
+  microsipVendedorId: integer("microsip_vendedor_id"), // CLIENTES.VENDEDOR_ID -> VENDEDORES.VENDEDOR_ID; not ZONA_CLIENTE_ID
   microsipSyncedAt: timestamp("microsip_synced_at"), // Last sync timestamp
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
