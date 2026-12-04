@@ -23,6 +23,7 @@
 - [Quotation descriptions](quotation-description-rules.md) — read-only below the product name; long descriptions must remain complete in all quotation views and across PDF pages.
 - [Quotation IVA policy](quotation-iva-policy.md) — USD alone does not exempt IVA; foreign-customer exemption and domestic catalog rates apply regardless of currency.
 - [Company-specific customizations](company-specific-customizations.md) — Agroesa requests must not affect other companies; Argosa is a confirmed spelling error for the same company.
+- [VPS compromise Dec 2026](vps-compromise-dec-2026.md) — prod VPS root-compromised by miner; network/nginx run by hand and die on reboot; PG moved off /tmp and /dev/shm.
 - [Production DNS provider](production-dns-provider.md) — the user identified IONOS as the DNS provider for nexxo.com.mx.
 - [Check-in PDFs](checkin-pdf-semantics.md) — viewing a visit PDF must not require closing it or creating a contact; preserve saved historical minutes.
 - [Claude check-in actions](claude-checkin-actions.md) — voice commands record calls, agreements and commitments; email and future follow-up are explicit, separate actions.
