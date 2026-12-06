@@ -15,6 +15,8 @@ Temporary workarounds in place (NOT persistent across reboot unless noted):
 Second persistence found 2026-12-06: root crontab `* * * * * /bin/.khp` (immutable) re-downloaded the miner (reinstalled Dec 5 03:11 after the first cleanup).
 Removed by clearing immutable flags via python3 fcntl ioctl (chattr was deleted). Also removed: empty crontab for "nobody", and two unknown root SSH keys
 (`lilith@clonoth`, `root@localhost`; file modified Nov 16, so intrusion may date from mid-November). Download hosts were blackholed in routes and in /etc/hosts.
+IONOS firewall (2026-12-06): SSH port 22 restricted to 177.240.0.0/13 (user's Megacable Torreón dynamic IP range); Replit can no longer reach SSH — only the user can.
+IONOS rejects overlapping rules: delete the old port rule before adding a restricted one.
 When checking for the miner, use /usr/bin/ps.original, not ps.
 
 **Why:** user chose to recover on this VPS instead of rebuilding; server remains untrusted.
