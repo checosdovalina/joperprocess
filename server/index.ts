@@ -78,6 +78,15 @@ app.use(tenantMiddleware);
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
+    // Vite build assets have content-hashed filenames, so browsers can cache them for a long time.
+    app.use(
+      "/assets",
+      express.static(path.resolve(import.meta.dirname, "public", "assets"), {
+        immutable: true,
+        maxAge: "1y",
+        fallthrough: false,
+      }),
+    );
     serveStatic(app);
   }
 
