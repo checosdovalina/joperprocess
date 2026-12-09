@@ -62,6 +62,8 @@ export interface ReportOrder {
   comments?: string | null;
   notes?: string | null;
   status: string;
+  daysWithoutMovement?: number | null;
+  isStale?: boolean;
   items: ReportOrderItem[];
 }
 
@@ -296,6 +298,19 @@ export async function generateOrdersReportPDF(data: ReportData): Promise<Readabl
         doc.text(text({ es: "Estatus:", en: "Status:" }), col2X, cardY, { lineBreak: false });
         doc.fontSize(8.5).font("Helvetica").fillColor("#111111");
         doc.text(statusLabel(order.status), col2X + 45, cardY, { lineBreak: false });
+        if (order.isStale && typeof order.daysWithoutMovement === "number") {
+          const statusW = doc.widthOfString(statusLabel(order.status));
+          doc.font("Helvetica-Bold").fillColor("#b91c1c");
+          doc.text(
+            text({
+              es: ` · ${order.daysWithoutMovement} días sin movimiento`,
+              en: ` · ${order.daysWithoutMovement} days without activity`,
+            }),
+            col2X + 45 + statusW,
+            cardY,
+            { lineBreak: false },
+          );
+        }
         cardY += 14;
 
         // Row 4: Notas (from quotation) — allow wrapping for long notes

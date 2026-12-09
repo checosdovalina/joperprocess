@@ -7,6 +7,7 @@ import { runMigrations } from "./migrate";
 import { runScheduledSync, cleanupOrphanedSyncLogs } from "./microsip-sync";
 import { runAccountStatementScheduler } from "./account-statement-scheduler";
 import { runScheduledVisitReminderScheduler } from "./scheduled-visit-reminder-scheduler";
+import { runStaleOrderDigestScheduler } from "./stale-order-digest";
 
 const app = express();
 
@@ -148,4 +149,22 @@ app.use(tenantMiddleware);
     );
   }, 15_000);
   log(`Scheduled visit reminder scheduler started (poll every 1 min)`);
+
+  // Daily summary of open orders without movement, sent to each company's admins
+  // once per local day from 8:00. Checked every 15 minutes. Production only, so
+  // development data never emails real administrators.
+  if (app.get("env") === "production") {
+    const STALE_ORDERS_POLL_MS = 15 * 60 * 1000;
+    setInterval(() => {
+      runStaleOrderDigestScheduler().catch((err) =>
+        console.error("[StaleOrders] Scheduler error:", err)
+      );
+    }, STALE_ORDERS_POLL_MS);
+    setTimeout(() => {
+      runStaleOrderDigestScheduler().catch((err) =>
+        console.error("[StaleOrders] Startup check error:", err)
+      );
+    }, 60_000);
+    log(`Stale order digest scheduler started (poll every 15 min)`);
+  }
 })();

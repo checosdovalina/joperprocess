@@ -29,3 +29,4 @@
 - [Claude check-in actions](claude-checkin-actions.md) — voice commands record calls, agreements and commitments; email and future follow-up are explicit, separate actions.
 - [Zone seller choices](zone-picker-interaction.md) — floating and native dropdowns blinked in the scheduling modal; use inline choices and distinguish visual checks from component tests.
 - [Customer statement seller](customer-statement-seller-policy.md) — customer overrides precede Microsip seller mappings; sellers and customer zones are distinct; copies do not grant access.
+- [Stale order digest](stale-order-digest.md) — 30 days, daily, admins only; production-only scheduler with a per-day claim.

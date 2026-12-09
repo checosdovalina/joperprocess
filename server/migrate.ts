@@ -253,6 +253,18 @@ const MIGRATIONS: { id: string; sql: string }[] = [
     id: "022_add_customer_statement_seller",
     sql: `ALTER TABLE customers ADD COLUMN IF NOT EXISTS statement_seller_user_id varchar REFERENCES users(id) ON DELETE SET NULL`,
   },
+  {
+    id: "023_create_stale_order_digest_runs",
+    sql: `CREATE TABLE IF NOT EXISTS stale_order_digest_runs (
+      tenant_id varchar NOT NULL REFERENCES tenants(id),
+      run_date text NOT NULL,
+      stale_count integer,
+      recipient_count integer,
+      error text,
+      created_at timestamp NOT NULL DEFAULT now(),
+      PRIMARY KEY (tenant_id, run_date)
+    )`,
+  },
 ];
 
 export async function runMigrations(): Promise<void> {

@@ -135,6 +135,7 @@ import { logSystemActivity } from "./system-log";
 import { randomBytes } from "crypto";
 import { eq, and, sql, gte, lt, gt, isNull, isNotNull, or, aliasedTable, desc, inArray, ilike, notInArray } from "drizzle-orm";
 import type { Request, Response, NextFunction } from "express";
+import { latestMovement, daysWithoutMovement, isStaleOrder } from "@shared/stale-orders";
 
 // Helper to get effective tenantId for data filtering
 // Returns null only if superadmin on main domain (can see all data)
@@ -6413,9 +6414,23 @@ Proporciona tu análisis en el siguiente formato JSON:
         releasedByItemId[rel.quotationItemId] = (releasedByItemId[rel.quotationItemId] ?? 0) + parseFloat(rel.quantityReleased ?? "0");
       }
 
+      const lastReleaseByOrder = new Map<string, Date>();
+      for (const rel of releasesRows) {
+        const prev = lastReleaseByOrder.get(rel.orderId);
+        if (!prev || rel.createdAt > prev) lastReleaseByOrder.set(rel.orderId, rel.createdAt);
+      }
+      const lastShipmentByOrder = new Map<string, Date>();
+      for (const s of allShipments) {
+        const prev = lastShipmentByOrder.get(s.orderId);
+        if (!prev || s.createdAt > prev) lastShipmentByOrder.set(s.orderId, s.createdAt);
+      }
+      const reportNow = new Date();
+
       const result = filtered.map(o => {
         const shipment = shipmentByOrder.get(o.id);
         const creditAuth = creditAuthByQuotation.get(o.quotationId);
+        const lastMovementAt = latestMovement(o.createdAt, o.updatedAt, lastReleaseByOrder.get(o.id), lastShipmentByOrder.get(o.id));
+        const idleDays = daysWithoutMovement(lastMovementAt, reportNow);
         return {
           id: o.id,
           folio: o.quotation?.folio || o.id.substring(0, 8),
@@ -6429,6 +6444,9 @@ Proporciona tu análisis en el siguiente formato JSON:
           notes: o.quotation?.notes || null,
           status: o.status,
           createdAt: o.createdAt,
+          lastMovementAt,
+          daysWithoutMovement: idleDays,
+          isStale: isStaleOrder({ status: o.status, releaseStatus: o.releaseStatus, daysWithoutMovement: idleDays }),
           items: (o.quotation?.items || [])
             .map(item => {
               const total = parseFloat(item.quantity ?? "0");

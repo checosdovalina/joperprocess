@@ -22,7 +22,9 @@ import {
   ChevronRight,
   Search,
   X,
+  Clock,
 } from "lucide-react";
+import { STALE_ORDER_DAYS } from "@shared/stale-orders";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -74,6 +76,8 @@ interface ReportOrder {
   notes?: string | null;
   status: string;
   createdAt: string;
+  daysWithoutMovement?: number | null;
+  isStale?: boolean;
   items: ReportOrderItem[];
 }
 
@@ -87,7 +91,7 @@ function OrderCard({ order }: { order: ReportOrder }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Card className="overflow-hidden" data-testid={`card-order-${order.id}`}>
+    <Card className={`overflow-hidden ${order.isStale ? "border-red-300 dark:border-red-800" : ""}`} data-testid={`card-order-${order.id}`}>
       <div
         className="flex items-start gap-4 p-4 cursor-pointer select-none"
         onClick={() => setExpanded(!expanded)}
@@ -105,6 +109,15 @@ function OrderCard({ order }: { order: ReportOrder }) {
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[order.status] || "bg-muted text-muted-foreground"}`}>
               {STATUS_LABEL_KEYS[order.status] ? t(STATUS_LABEL_KEYS[order.status]) : order.status}
             </span>
+            {order.isStale && (
+              <span
+                className="text-xs px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-1 bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                data-testid={`badge-stale-${order.id}`}
+              >
+                <Clock className="h-3 w-3" />
+                {t("reports.stale-days").replace("{days}", String(order.daysWithoutMovement ?? STALE_ORDER_DAYS))}
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             {order.creditReleaseDate && (
@@ -496,6 +509,15 @@ export default function ReportsPage() {
                     {STATUS_LABEL_KEYS[st] ? t(STATUS_LABEL_KEYS[st]) : st}: {count}
                   </Badge>
                 ))}
+                {reportOrders.some(o => o.isStale) && (
+                  <Badge
+                    variant="secondary"
+                    className="text-xs bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                    data-testid="badge-stale-total"
+                  >
+                    {t("reports.stale-count").replace("{days}", String(STALE_ORDER_DAYS))}: {reportOrders.filter(o => o.isStale).length}
+                  </Badge>
+                )}
               </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { sql, relations } from "drizzle-orm";
-import { pgTable, text, varchar, decimal, timestamp, boolean, integer, jsonb, bigint, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, decimal, timestamp, boolean, integer, jsonb, bigint, index, uniqueIndex, primaryKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
@@ -1516,6 +1516,19 @@ export type MicrosipSyncLog = typeof microsipSyncLogs.$inferSelect;
 // ==================== END MICROSIP INTEGRATION ====================
 
 // ==================== ACCOUNT STATEMENT SCHEDULES ====================
+
+// One row per company and local calendar day once the stale-order summary has
+// been claimed, so restarts or overlapping scheduler ticks never send it twice.
+export const staleOrderDigestRuns = pgTable("stale_order_digest_runs", {
+  tenantId: varchar("tenant_id").notNull().references(() => tenants.id),
+  runDate: text("run_date").notNull(), // YYYY-MM-DD in the company's timezone
+  staleCount: integer("stale_count"),
+  recipientCount: integer("recipient_count"),
+  error: text("error"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.tenantId, table.runDate] }),
+}));
 
 export const accountStatementSchedules = pgTable("account_statement_schedules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
