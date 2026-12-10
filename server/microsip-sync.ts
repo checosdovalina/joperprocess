@@ -415,6 +415,45 @@ class MicrosipSyncService {
           uniqueCustomers.set(customer.CLIENTE_ID, customer);
         }
       }
+
+      // Customers that are not active in Microsip (e.g. ESTATUS 'V') but still owe
+      // money must exist in Nexxo so their open invoices appear in statements and
+      // collections. They are imported as blocked.
+      const inactiveWithBalance = new Set<number>();
+      try {
+        const balances = await this.queryLiveAccountStatements();
+        const owingIds = balances
+          .filter((b) => Number(b.SALDO_TOTAL) > 0.005 && !uniqueCustomers.has(b.CLIENTE_ID))
+          .map((b) => Number(b.CLIENTE_ID))
+          .filter((id) => Number.isInteger(id));
+        for (let i = 0; i < owingIds.length; i += 500) {
+          const chunk = owingIds.slice(i, i + 500);
+          const rows = await this.query<MicrosipCustomer>(fbDb, `
+            SELECT 
+              C.CLIENTE_ID, C.NOMBRE, C.ESTATUS, C.CONTACTO1,
+              C.LIMITE_CREDITO, PCP.DIAS_PLAZO AS DIAS_CREDITO, C.VENDEDOR_ID,
+              D.RFC_CURP AS RFC, D.CALLE, D.NUM_EXTERIOR, D.NUM_INTERIOR,
+              D.CODIGO_POSTAL, D.COLONIA, UPPER(D.POBLACION) AS POBLACION, 
+              D.TELEFONO1, D.EMAIL, D.CONTACTO
+            FROM CLIENTES C
+            LEFT JOIN DIRS_CLIENTES D ON D.CLIENTE_ID = C.CLIENTE_ID
+            LEFT JOIN PLAZOS_COND_PAG PCP ON PCP.COND_PAGO_ID = C.COND_PAGO_ID
+            WHERE C.ESTATUS <> 'A' AND C.CLIENTE_ID IN (${chunk.join(',')})
+          `);
+          for (const customer of rows) {
+            if (!uniqueCustomers.has(customer.CLIENTE_ID)) {
+              uniqueCustomers.set(customer.CLIENTE_ID, customer);
+              inactiveWithBalance.add(customer.CLIENTE_ID);
+            }
+          }
+        }
+        if (inactiveWithBalance.size > 0) {
+          console.log(`[Microsip] Including ${inactiveWithBalance.size} inactive customers with open balance`);
+        }
+      } catch (balanceErr) {
+        // Active customers still sync; inactive debtors are retried on the next run.
+        console.error('[Microsip] Could not load inactive customers with balance:', (balanceErr as Error).message);
+      }
       
       console.log(`[Microsip] Found ${uniqueCustomers.size} unique customers to sync`);
 
@@ -477,9 +516,9 @@ class MicrosipSyncService {
             zipCode: msCustomer.CODIGO_POSTAL?.trim() || null,
             creditLimit: String(msCustomer.LIMITE_CREDITO || 0),
             creditDays: msCustomer.DIAS_CREDITO || 0,
-            // Query filters WHERE C.ESTATUS = 'A'; driver returns CHAR fields empty,
-            // so checking ESTATUS here would wrongly block every customer.
-            blocked: false,
+            // The driver returns CHAR fields empty, so ESTATUS cannot be read here;
+            // only customers loaded through the inactive-with-balance query are blocked.
+            blocked: inactiveWithBalance.has(msCustomer.CLIENTE_ID),
             contactName: msCustomer.CONTACTO?.trim() || msCustomer.CONTACTO1?.trim() || null,
             microsipId: msCustomer.CLIENTE_ID,
             microsipCode: String(msCustomer.CLIENTE_ID),
