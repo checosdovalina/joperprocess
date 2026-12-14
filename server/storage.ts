@@ -1236,14 +1236,27 @@ export class TenantScopedStorage {
   async createCustomerProductPrice(data: InsertCustomerProductPrice) { return this.base.createCustomerProductPrice(data); }
   
   // Incidents
-  async getAllIncidents(): Promise<Incident[]> {
+  async getAllIncidents() {
     if (this.ctx.allowGlobal) {
-      return await db.select().from(incidents).orderBy(desc(incidents.createdAt));
+      return await db.query.incidents.findMany({
+        with: {
+          customer: { columns: { id: true, name: true } },
+          assignee: { columns: { id: true, fullName: true } },
+          creator: { columns: { id: true, fullName: true } },
+        },
+        orderBy: (incident, { desc }) => [desc(incident.createdAt)],
+      });
     }
     if (!this.ctx.tenantId) return [];
-    return await db.select().from(incidents)
-      .where(eq(incidents.tenantId, this.ctx.tenantId))
-      .orderBy(desc(incidents.createdAt));
+    return await db.query.incidents.findMany({
+      where: eq(incidents.tenantId, this.ctx.tenantId),
+      with: {
+        customer: { columns: { id: true, name: true } },
+        assignee: { columns: { id: true, fullName: true } },
+        creator: { columns: { id: true, fullName: true } },
+      },
+      orderBy: (incident, { desc }) => [desc(incident.createdAt)],
+    });
   }
 
   // Scheduled Visits

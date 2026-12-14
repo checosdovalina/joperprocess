@@ -614,6 +614,9 @@ export default function IncidentsPage() {
                     <span className="text-xs text-muted-foreground">
                       {format(new Date(incident.createdAt), "dd/MM/yy HH:mm", { locale: es })}
                     </span>
+                    <span className="text-xs text-muted-foreground truncate">
+                      {t("incidents.created-by")}: {incident.creator?.fullName || (incident.isFromCustomerPortal ? incident.contactName || t("incidents.customer-portal") : t("incidents.system"))}
+                    </span>
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
@@ -670,6 +673,7 @@ export default function IncidentsPage() {
                     <TableHead>{t("label.urgency")}</TableHead>
                     <TableHead>{t("label.status")}</TableHead>
                     <TableHead>{t("label.assigned-to")}</TableHead>
+                    <TableHead>{t("incidents.created-by")}</TableHead>
                     <TableHead>{t("label.date")}</TableHead>
                     <TableHead className="text-right">{t("label.actions")}</TableHead>
                   </TableRow>
@@ -704,6 +708,14 @@ export default function IncidentsPage() {
                         ) : (
                           <span className="text-muted-foreground text-sm">{t("incidents.unassigned")}</span>
                         )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <User2 className="h-3 w-3 text-muted-foreground" />
+                          <span className="text-sm">
+                            {incident.creator?.fullName || (incident.isFromCustomerPortal ? incident.contactName || t("incidents.customer-portal") : t("incidents.system"))}
+                          </span>
+                        </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm">
                         {format(new Date(incident.createdAt), "dd/MM/yy HH:mm", { locale: es })}

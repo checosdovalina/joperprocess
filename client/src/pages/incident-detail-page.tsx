@@ -1211,7 +1211,7 @@ export default function IncidentDetailPage() {
             <CardContent className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t("incidents.created-by")}</span>
-                <span>{incident.creator?.fullName || t("incidents.system")}</span>
+                <span>{incident.creator?.fullName || (incident.isFromCustomerPortal ? incident.contactName || t("incidents.customer-portal") : t("incidents.system"))}</span>
               </div>
               {incident.referenceNumber && (
                 <div className="flex justify-between">

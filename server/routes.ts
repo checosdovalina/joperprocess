@@ -9502,7 +9502,7 @@ Proporciona tu análisis en el siguiente formato JSON:
         with: {
           customer: true,
           assignee: true,
-          creator: true,
+          creator: { columns: { id: true, fullName: true } },
           resolver: true,
           closer: true,
           product: true,
